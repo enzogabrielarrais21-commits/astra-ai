@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<title>ASTRA AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--line:#263247;--text:#eef3ff;--muted:#9aa8bd;--accent:#7c8cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{height:64px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:#0d1321}
+.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#6e7cff,#35c9c0);display:grid;place-items:center;font-weight:900;color:#07101b}
+.brand{font-weight:800;letter-spacing:.08em}.sub{font-size:11px;color:var(--muted)}
+.actions{margin-left:auto;display:flex;gap:8px}.smallbtn,.send,.tool{border:1px solid var(--line);background:#182236;color:var(--text);border-radius:12px;padding:9px 12px}
+main{flex:1;overflow:auto;padding:18px 14px 12px;max-width:850px;width:100%;margin:auto}
+.welcome{margin:8vh auto 24px;max-width:560px;text-align:center}.orb{margin:0 auto 18px;width:76px;height:76px;border-radius:26px;background:radial-gradient(circle at 35% 30%,#a9b2ff,#6678ff 48%,#263a7c);display:grid;place-items:center;font-size:34px;box-shadow:0 0 50px #6678ff33}
+h1{font-size:29px;margin:0 0 8px}.muted{color:var(--muted);line-height:1.55}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}.chip{border:1px solid var(--line);background:#111a2b;color:#dbe4f8;border-radius:20px;padding:9px 12px}
+#messages{display:flex;flex-direction:column;gap:14px}.msg{max-width:88%;padding:13px 15px;border:1px solid var(--line);border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#25345c}.assistant{align-self:flex-start;background:#121c2d}.error{color:#ffb4b4}
+footer{padding:10px 12px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0d1321}.composer{max-width:850px;margin:auto;display:flex;gap:8px;align-items:flex-end}.composer textarea{flex:1;resize:none;min-height:48px;max-height:140px;background:#151f30;color:var(--text);border:1px solid var(--line);border-radius:16px;padding:13px;font:inherit;outline:none}.send{background:#7181ff;border:0;color:#080d1b;font-weight:800;min-height:48px;padding:0 17px}.tools{max-width:850px;margin:8px auto 0;display:flex;gap:7px;flex-wrap:wrap}.tool{font-size:12px;padding:7px 10px;color:#c7d2e8}
+#settings{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:12px}#settings.open{display:flex}.sheet{width:min(100%,560px);background:#121c2d;border:1px solid var(--line);border-radius:20px;padding:18px;max-height:88dvh;overflow:auto}.sheet h2{margin:0 0 8px}.sheet label{display:block;margin:14px 0 6px;color:#c5d0e3;font-size:13px}.sheet input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0b1220;color:white}.sheet p{font-size:13px;color:var(--muted);line-height:1.5}.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}
+@media(min-width:700px){footer{padding-bottom:18px}.welcome{margin-top:10vh}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">A</div><div><div class="brand">ASTRA AI</div><div class="sub">Seu assistente pessoal</div></div>
+ <div class="actions"><button class="smallbtn" id="newChat">＋</button><button class="smallbtn" id="openSettings">⚙</button></div>
+</header>
+<main id="main">
+ <section class="welcome" id="welcome">
+  <div class="orb">✦</div><h1>Olá! Eu sou o ASTRA.</h1>
+  <div class="muted">Seu espaço para conversar, criar prompts e desenvolver jogos. Configure uma conexão de IA nas opções para ativar as respostas inteligentes.</div>
+  <div class="chips"><button class="chip" data-prompt="Me ajude a criar um jogo em HTML.">🎮 Criar um jogo</button><button class="chip" data-prompt="Crie um prompt detalhado para uma imagem.">🖼️ Criar um prompt</button><button class="chip" data-prompt="Explique uma ideia de forma simples.">💡 Tirar uma dúvida</button></div>
+ </section>
+ <section id="messages" aria-live="polite"></section>
+</main>
+<footer>
+ <div class="composer"><textarea id="input" rows="1" placeholder="Converse com o ASTRA..."></textarea><button class="send" id="send">Enviar</button></div>
+ <div class="tools"><button class="tool" id="voice">🎙️ Falar</button><button class="tool" id="speak">🔊 Voz: ligada</button><button class="tool" id="mode">Modo: Chat</button></div>
+</footer>
+<div id="settings">
+ <div class="sheet">
+  <h2>Configurações do ASTRA</h2>
+  <p>Esta tela é a interface do ASTRA. Para responder com inteligência artificial, é necessário conectar um serviço de IA por um servidor seguro. Não coloque uma chave secreta diretamente aqui.</p>
+  <label for="endpoint">Endereço do servidor (endpoint de chat)</label><input id="endpoint" placeholder="https://seu-servidor.exemplo/chat" autocomplete="url">
+  <p>O servidor deve aceitar POST com { "messages": [...], "mode": "chat" } e responder { "reply": "..." }. Sem servidor conectado, o ASTRA mostra esta orientação em vez de fingir que está funcionando.</p>
+  <div class="row"><button class="smallbtn" id="closeSettings">Fechar</button><button class="send" id="saveSettings">Salvar</button></div>
+ </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let messages=[],mode="chat",voiceOn=true;
+const endpointKey="astra_endpoint_v1";
+$("#endpoint").value=localStorage.getItem(endpointKey)||"";
+function addMessage(role,text,extra=""){const el=document.createElement("div");el.className="msg "+role+(extra?" "+extra:"");el.textContent=text;$("#messages").appendChild(el);$("#main").scrollTop=$("#main").scrollHeight;}
+function showWelcome(){ $("#welcome").style.display=messages.length?"none":"block"; }
+function setPrompt(t){$("#input").value=t;$("#input").focus();}
+async function sendMessage(){
+ const text=$("#input").value.trim();if(!text)return;
+ $("#input").value="";messages.push({role:"user",content:text});showWelcome();addMessage("user",text);
+ const endpoint=localStorage.getItem(endpointKey)||"";
+ if(!endpoint){addMessage("assistant","Ainda não estou conectado a um serviço de IA. Abra ⚙ Configurações para adicionar o endereço do servidor. Não precisa colocar sua chave secreta no aplicativo.","error");return;}
+ const wait=document.createElement("div");wait.className="msg assistant";wait.textContent="ASTRA está pensando...";$("#messages").appendChild(wait);
+ try{
+  const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,mode})});
+  const data=await r.json();wait.remove();
+  if(!r.ok)throw new Error(data.error||"Falha na conexão ("+r.status+").");
+  const reply=data.reply||data.message||data.output||"Não recebi uma resposta válida.";
+  messages.push({role:"assistant",content:reply});addMessage("assistant",reply);
+  if(voiceOn&&"speechSynthesis"in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(reply));}
+ }catch(e){wait.remove();addMessage("assistant","Não consegui conectar: "+e.message,"error");}
+}
+$("#send").onclick=sendMessage;
+$("#input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+$("#newChat").onclick=()=>{messages=[];$("#messages").innerHTML="";showWelcome();};
+$("#openSettings").onclick=()=>$("#settings").classList.add("open");
+$("#closeSettings").onclick=()=>$("#settings").classList.remove("open");
+$("#saveSettings").onclick=()=>{localStorage.setItem(endpointKey,$("#endpoint").value.trim());$("#settings").classList.remove("open");addMessage("assistant","Endereço salvo neste aparelho. Envie uma mensagem para testar a conexão.");};
+document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>setPrompt(b.dataset.prompt));
+$("#mode").onclick=()=>{const modes=["chat","prompt","game","research"];mode=modes[(modes.indexOf(mode)+1)%modes.length];$("#mode").textContent="Modo: "+({chat:"Chat",prompt:"Prompt",game:"Jogos",research:"Pesquisa"}[mode]);};
+$("#speak").onclick=()=>{voiceOn=!voiceOn;$("#speak").textContent="🔊 Voz: "+(voiceOn?"ligada":"desligada");if(!voiceOn&&"speechSynthesis"in window)speechSynthesis.cancel();};
+$("#voice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){addMessage("assistant","Este navegador não oferece reconhecimento de voz. Tente abrir no Chrome e permitir o microfone.");return;}const rec=new SR();rec.lang="pt-BR";rec.interimResults=false;rec.onresult=e=>{setPrompt(e.results[0][0].transcript);};rec.onerror=()=>addMessage("assistant","Não consegui ouvir. Confira a permissão do microfone.");rec.start();};
+</script>
+</body>
+</html>
